@@ -25,17 +25,23 @@ if [ "$BRANCH" = stable ]; then
 		T=excalibur-backports
 	fi
 fi
-cat > /target/etc/apt/preferences.d/ultimate-xlibre <<PIN
+# A missing template must not stop the install (set -e).
+db_progress INFO ultimate/progress-xlibre || true
+in-target sh -c "apt-get -q -y install ca-certificates; apt-get -q update" || true
+# xlibre and its video and input drivers provide xorg, xserver-xorg-video-all
+# and xserver-xorg-input-all, which the distro's desktop task depends on.
+# Xorg is pinned out only once XLibre is in: a failure must leave Xorg free.
+X="xlibre xserver-xlibre-video-all xserver-xlibre-input-all"
+if in-target sh -c "DEBIAN_FRONTEND=noninteractive apt-get -q -y ${T:+-t $T} install $X"; then
+	cat > /target/etc/apt/preferences.d/ultimate-xlibre <<PIN
 Package: xorg xserver-xorg xserver-xorg-core xserver-xorg-video-all xserver-xorg-input-all
 Pin: release *
 Pin-Priority: -1
 PIN
-
-db_progress INFO ultimate/progress-xlibre
-in-target sh -c "apt-get -q -y install ca-certificates; apt-get -q update" || true
-if ! in-target sh -c "DEBIAN_FRONTEND=noninteractive apt-get -q -y ${T:+-t $T} install xlibre"; then
+else
 	# Without XLibre the desktop still gets Xorg.
 	logger -t ultimate "XLibre failed to install; using Xorg"
-	rm -f /target/etc/apt/preferences.d/ultimate-xlibre $S/xlibre.list
+	rm -f $S/xlibre.list
+	in-target apt-get -q update || true
 fi
 exit 0

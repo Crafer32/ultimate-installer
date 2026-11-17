@@ -16,11 +16,14 @@ gnome-flashback) S=gnome-flashback-metacity ;;
 esac
 
 if [ -d /target/etc/lightdm ]; then
-	mkdir -p /target/etc/lightdm/lightdm.conf.d
-	printf '[Seat:*]\nuser-session=%s\n' "$S" > /target/etc/lightdm/lightdm.conf.d/50-ultimate.conf
-	# Linux Mint's editions log in with Mint's own login screen.
+	# 80-: after Linux Mint's 70-linuxmint.conf, which sets the Cinnamon session.
+	C=/target/etc/lightdm/lightdm.conf.d/80-ultimate.conf
+	mkdir -p ${C%/*}
+	printf '[Seat:*]\nuser-session=%s\n' "$S" > $C
+	# Linux Mint's editions log in with Mint's own login screen, which lists
+	# the users as in Linux Mint (Debian hides them: 01_debian.conf).
 	if [ "$MINT" = true ] && [ -e /target/usr/share/xgreeters/slick-greeter.desktop ]; then
-		echo "greeter-session=slick-greeter" >> /target/etc/lightdm/lightdm.conf.d/50-ultimate.conf
+		printf 'greeter-session=slick-greeter\ngreeter-hide-users=false\n' >> $C
 	fi
 fi
 if [ -d /target/var/lib/sddm ]; then

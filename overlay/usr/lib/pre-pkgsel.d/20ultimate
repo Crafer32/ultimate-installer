@@ -47,7 +47,7 @@ fi
 # Pre-Depends on, stays: apt keeps it because other packages suggest it, and
 # Genuen's task-desktop wants dpkg-dev anyway.
 genuen_eudev() {
-	db_progress INFO ultimate/progress-udev
+	db_progress INFO ultimate/progress-udev || true
 	autoremovable() {
 		chroot /target apt-get -s autoremove 2>/dev/null | awk '/^Remv / {print $2}' | sort
 	}
@@ -92,8 +92,8 @@ debian:*:linux-libre|devuan:*:linux-libre)
 esac
 
 if [ -n "$PKGS" ]; then
-	db_subst ultimate/progress KERNEL "$KERNEL"
-	db_progress INFO ultimate/progress
+	db_subst ultimate/progress KERNEL "$KERNEL" || true
+	db_progress INFO ultimate/progress || true
 fi
 # "apt-get update" fails while the install disc is still listed as a source
 # (cdrom:// has no Release file here), so its exit status is not checked.

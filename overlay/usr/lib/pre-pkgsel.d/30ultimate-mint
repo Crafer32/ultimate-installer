@@ -12,7 +12,8 @@
 # Without systemd, nothing from Mint may bring it in: systemd is pinned out,
 # and mint-meta-core is installed without mintupdate (depends on systemd),
 # mintreport and debian-system-adjustments (its plymouth removes bootlogd);
-# Mint's firefox needs the latter, so the distro's firefox-esr goes in instead.
+# Mint's firefox needs the latter, so the distro's browser goes in instead:
+# firefox-esr (Devuan) or abrowser (Genuen, which has no firefox-esr).
 set -e
 . /usr/share/debconf/confmodule
 . /var/lib/ultimate.env
@@ -38,7 +39,7 @@ xfce4-verve-plugin xfce4-whiskermenu-plugin xdg-desktop-portal-xapp"
 APPS="slick-greeter lightdm-settings mintlocale mintstick xed xreader xviewer pix
 timeshift webapp-manager sticky"
 
-[ "$INIT" = systemd ] && CORE="mint-meta-core" || APPS="$APPS firefox-esr"
+[ "$INIT" = systemd ] && CORE="mint-meta-core" || APPS="$APPS firefox-esr abrowser"
 case "$DESKTOP" in
 cinnamon) E=Cinnamon; [ "$INIT" = systemd ] && D="mint-meta-cinnamon" || D="$CINNAMON" ;;
 mate)     E=MATE; D="$MATE" ;;
@@ -80,8 +81,8 @@ Pin-Priority: -1
 PIN
 fi
 
-db_subst ultimate/progress-mint EDITION "$E"
-db_progress INFO ultimate/progress-mint
+db_subst ultimate/progress-mint EDITION "$E" || true
+db_progress INFO ultimate/progress-mint || true
 in-target sh -c "apt-get -q -y install ca-certificates; apt-get -q update" || true
 
 # Only what this distro and Mint's repository have (logged otherwise).
@@ -101,5 +102,41 @@ if ! inst $PKGS; then
 	for p in $PKGS; do
 		inst $p || logger -t ultimate "Linux Mint: $p failed to install"
 	done
+fi
+# LMDE only has mint-info-cinnamon: its /etc/linuxmint/info (a conffile, so the
+# change is kept on upgrades) gets the edition installed, which the welcome
+# screen and the system reports show.
+F=/target/etc/linuxmint/info
+[ -f $F ] && sed -i "s/^EDITION=.*/EDITION=\"$E\"/" $F
+
+# Xfce: Mint's layout (mint-artwork's /etc/xdg/xdg-xfce) is only read when it
+# is in XDG_CONFIG_DIRS, which Ubuntu's x11-common sets for each session and
+# Debian's does not. Its panel goes in its own directory, ahead of Mint's,
+# without the plugin LMDE does not have (xapp-status-plugin) and with the
+# launcher on the browser installed (firefox-esr, abrowser).
+A=/target/usr/share/mint-artwork/xfce
+if [ "$DESKTOP" = xfce ] && [ -d $A ]; then
+	mkdir -p /target/etc/X11/Xsession.d
+	cat > /target/etc/X11/Xsession.d/56ultimate-mint-xfce <<'XS'
+# Ultimate Installer: Linux Mint's Xfce defaults (see 30ultimate-mint).
+if [ "$DESKTOP_SESSION" = xfce ] && [ -d /etc/xdg/xdg-xfce ]; then
+	XDG_CONFIG_DIRS=/etc/xdg/ultimate-xfce:/etc/xdg/xdg-xfce:${XDG_CONFIG_DIRS:-/etc/xdg}
+	export XDG_CONFIG_DIRS
+fi
+XS
+	P=xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml
+	O=/target/etc/xdg/ultimate-xfce/$P
+	mkdir -p ${O%/*}
+	B=firefox
+	for b in firefox-esr abrowser firefox; do
+		[ -e /target/usr/share/applications/$b.desktop ] && B=$b
+	done
+	N=$(sed -n 's/.*name="plugin-\([0-9]*\)" type="string" value="xapp-status-plugin".*/\1/p' $A/$P)
+	if [ -n "$N" ] && ! chroot /target dpkg -s xfce4-xapp-status-plugin >/dev/null 2>&1; then
+		sed -e "/name=\"plugin-$N\" type=\"string\" value=\"xapp-status-plugin\"/d" \
+			-e "/<value type=\"int\" value=\"$N\"\/>/d" $A/$P
+	else
+		cat $A/$P
+	fi | sed "s/\"firefox.desktop\"/\"$B.desktop\"/" > $O
 fi
 exit 0

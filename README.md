@@ -46,7 +46,8 @@ The screens Ultimate Installer adds to the stock installer:
   its name (os-release) and its init; Mint never brings systemd into a system
   without it. With systemd (Debian) and Cinnamon you get LMDE as Mint ships
   it; without systemd, Mint's Update Manager and System Reports are left out
-  (they need systemd) and Firefox ESR comes from the distro.
+  (they need systemd) and the browser comes from the distro (Firefox ESR;
+  Abrowser on Genuen).
 - **Desktop**: MATE (Default), Xfce, Cinnamon, GNOME, GNOME Flashback,
   KDE Plasma, LXDE, LXQt or none. With Linux Mint: Cinnamon (Default), MATE or
   Xfce, Mint's three editions.

@@ -13,6 +13,16 @@ rm -f /target/etc/apt/preferences.d/ultimate-init
 OLD=$(chroot /target sh -c "dpkg-query -W -f '\${Package} \${Status}\n' 'linux-image-[0-9]*' | \
 	awk '/ installed\$/ && \$1 !~ /-dbg\$/ {print \$1}' | sort -V | head -n -1")
 [ -n "$OLD" ] && in-target apt-get -q -y purge $OLD || true
+# runit: runit-helper enables services only when policy-rc.d allows starting
+# them, which the installer never does, so getty-run's tty2-tty6 and runit's
+# default-syslog (that cron and cups wait for) are left off. Enabled here as
+# runit-helper would (an admin's ".NAME" link means disabled on purpose).
+if [ "$INIT" = runit ]; then
+	R=/target/etc/runit/runsvdir/default
+	for n in getty-tty2 getty-tty3 getty-tty4 getty-tty5 getty-tty6 default-syslog; do
+		[ -d /target/etc/sv/$n ] && [ ! -h $R/.$n ] && [ ! -h $R/$n ] && ln -s /etc/sv/$n $R/$n || true
+	done
+fi
 # "Same password for root" ticked (ultimate-rootpw): copy the user's hash.
 . /usr/share/debconf/confmodule
 if db_get ultimate/rootsame && [ "$RET" = same ] && db_get passwd/username && [ -n "$RET" ]; then
