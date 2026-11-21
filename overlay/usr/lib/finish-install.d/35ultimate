@@ -31,6 +31,14 @@ if db_get ultimate/rootsame && [ "$RET" = same ] && db_get passwd/username && [ 
 		> /target/etc/shadow.ultimate && cat /target/etc/shadow.ultimate > /target/etc/shadow
 	rm -f /target/etc/shadow.ultimate
 fi
+# The installer (netcfg) writes /etc/network/interfaces for the kernel's name
+# (eth0), but udev renames it (ens3, enp3s0...), so without a desktop (no
+# NetworkManager) the system booted with no network. Keep the kernel's names.
+G=/target/etc/default/grub
+if [ -f $G ] && ! grep -q 'net.ifnames=0' $G; then
+	sed -i 's/^GRUB_CMDLINE_LINUX="/&net.ifnames=0 /' $G
+	in-target update-grub || true
+fi
 [ "$KERNEL" = linux-libre ] || exit 0
 # ...unless non-free-firmware was ticked on the repositories screen.
 case " $COMP " in *" non-free-firmware "*) exit 0 ;; esac
