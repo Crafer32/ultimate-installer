@@ -13,6 +13,13 @@ db_input critical ultimate/rootsame || true
 db_go || exit 10
 db_get ultimate/rootsame
 [ "$RET" = same ] && LOGIN=false || LOGIN=true
-# user-setup's templates may not be loaded yet: same as a preseed line.
-echo "d-i passwd/root-login boolean $LOGIN" | debconf-set-selections
+# Set like a preseed line (the installer's debconf-set-selections only reads
+# a file, not stdin). user-setup's templates may not be loaded yet: then the
+# question is registered on a dummy template, as preseeding does.
+if ! db_set passwd/root-login $LOGIN; then
+	db_register debian-installer/dummy passwd/root-login
+	db_set passwd/root-login $LOGIN
+	db_subst passwd/root-login ID passwd/root-login
+fi
+db_fset passwd/root-login seen true
 exit 0
