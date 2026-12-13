@@ -5,6 +5,14 @@
 set -e
 . /var/lib/ultimate.env
 install -m 755 /usr/share/ultimate/ultimate-firmware /target/usr/local/bin/ultimate-firmware
+# Firefox (ESR from the distro, or Mozilla's on Mint without systemd) with the
+# Ultimate policies: no telemetry, studies, Pocket or sponsored items, DoH off
+# (the network's DNS keeps working), DuckDuckGo, and uBlock Origin,
+# Consent-O-Matic, I still don't care about cookies and Dark Reader preinstalled.
+# Both paths are read by their package; the user can delete the file to undo it.
+for d in /target/etc/firefox/policies /target/etc/firefox-esr/policies; do
+	install -D -m 644 /usr/share/ultimate/firefox-policies.json $d/policies.json
+done
 # Genuen's disc source (apt-setup/generators/39ultimate) goes with the disc.
 sed -i '\|^deb \[trusted=yes\] file:/media/cdrom |d' /target/etc/apt/sources.list
 # Init pin for tasksel (pre-pkgsel.d/20ultimate): the user may switch later.
