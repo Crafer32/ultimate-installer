@@ -10,13 +10,12 @@ Choices: stable, testing (Debian testing)
 Choices-es.UTF-8: stable, testing (Debian testing)
 Default: stable
 Description: Branch:
- stable installs Genuen, Devuan or Debian, depending on the init and
- kernel chosen next.
+ stable installs Devuan or Debian, depending on the init chosen next.
  .
  testing installs Debian testing; it uses systemd and needs an Internet
  connection.
 Description-es.UTF-8: Rama:
- stable: Genuen, Devuan o Debian, según el init y el núcleo.
+ stable: Devuan o Debian, según el init.
  .
  testing: Debian testing. Usa systemd y necesita Internet.
 
@@ -27,18 +26,17 @@ Choices: SysV, OpenRC, systemd, runit, s6 (linux-libre only)
 Choices-es.UTF-8: SysV, OpenRC, systemd, runit, s6 (solo linux-libre)
 Default: sysvinit
 Description: Init system:
- SysV, OpenRC and runit install Devuan from this disc; with linux-libre,
- OpenRC installs Genuen, and SysV and runit get linux-libre from the
- Internet.
+ SysV, OpenRC and runit install Devuan from this disc (linux-libre comes
+ from the Internet).
  .
- s6 comes from Genuen, so it needs linux-libre and an Internet connection.
  systemd installs Debian stable and needs an Internet connection.
+ s6 needs linux-libre and an Internet connection.
 Description-es.UTF-8: Sistema de inicio (init):
- SysV, OpenRC y runit: Devuan, desde este disco. Con linux-libre, OpenRC
- instala Genuen, y SysV y runit descargan linux-libre de Internet.
+ SysV, OpenRC y runit: Devuan, desde este disco (linux-libre se descarga
+ de Internet).
  .
- s6: Genuen, solo con linux-libre (necesita Internet).
  systemd: Debian stable (necesita Internet).
+ s6: solo con linux-libre (necesita Internet).
 
 Template: ultimate/kernel
 Type: select

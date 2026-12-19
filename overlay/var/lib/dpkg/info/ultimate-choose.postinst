@@ -2,9 +2,9 @@
 # Ultimate Installer: asks branch, init, kernel, repositories, desktop and
 # graphics system just before the base system is installed, picks the distro
 # they add up to and answers the stock Devuan questions underneath.
-#   stable  + linux-libre + OpenRC/s6         -> Genuen  (base from the disc;
+#   stable  + linux-libre + s6                -> Genuen  (base from the disc;
 #                                                s6 from its repo)
-#   stable  + linux-libre + SysV/runit        -> Devuan + linux-libre (FSFLA)
+#   stable  + linux-libre + SysV/OpenRC/runit -> Devuan + linux-libre (FSFLA)
 #   stable  + linux + SysV/OpenRC/runit       -> Devuan  (base from the disc)
 #   stable  + systemd                         -> Debian  (base from the net)
 #   testing                                   -> Debian testing (from the net)
@@ -135,9 +135,10 @@ esac
 
 if [ "$INIT" = systemd ]; then
 	DISTRO=debian
-elif [ "$KERNEL" = linux-libre ] && [ "$INIT" = openrc -o "$INIT" = s6 ]; then
-	# Genuen has no plain SysV (its sysvinit-core needs openrc or s6 as rc),
-	# so SysV and runit with linux-libre are Devuan + FSFLA's linux-libre.
+elif [ "$INIT" = s6 ]; then
+	# Genuen is only used for s6, which Devuan does not have. Every other
+	# init with linux-libre is Devuan + FSFLA's linux-libre (Genuen's vdev
+	# made apt remove eudev and the kernels when Mint's packages went in).
 	DISTRO=genuen
 else
 	DISTRO=devuan
